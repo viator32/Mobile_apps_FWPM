@@ -35,8 +35,7 @@ class TripRepository extends StateNotifier<List<Trip>> {
     for (final t in state) {
       if (t.id == id) continue;
       if (t.returnTripId == id) {
-        final fixed = t.copyWith(hasReturn: false, returnTripId: null);
-        await _db.updateTrip(fixed.toMap());
+        final fixed = t.copyWith(hasReturn: false, clearReturn: true);
         newState.add(fixed);
       } else {
         newState.add(t);
@@ -72,8 +71,7 @@ class TripRepository extends StateNotifier<List<Trip>> {
       returnTripId: back.id,
     );
 
-    await _db.insertTrip(forwardLinked.toMap());
-    await _db.insertTrip(back.toMap());
+    await _db.insertPair(forwardLinked.toMap(), back.toMap());
     state = [...state, forwardLinked, back];
   }
 

@@ -82,11 +82,22 @@ class DatabaseService {
     await db.update(tripsTable, row, where: 'id = ?', whereArgs: [row['id']]);
   }
 
+  Future<void> insertPair(Map<String, Object?> first, Map<String, Object?> second) async {
+    final db = await database;
+    await db.transaction((tx) async {
+      await tx.insert(tripsTable, first);
+      await tx.insert(tripsTable, second);
+    });
+  }
+
   Future<void> deleteTrip(String id) async {
     final db = await database;
-    await db.delete(tripsTable, where: 'id = ?', whereArgs: [id]);
-    // cascade-delete baggage_items
-    await db.delete(baggageTable, where: 'tripId = ?', whereArgs: [id]);
+    await db.transaction((tx) async {
+      await tx.update(tripsTable, {'hasReturn': 0, 'returnTripId': null},
+          where: 'returnTripId = ?', whereArgs: [id]);
+      await tx.delete(baggageTable, where: 'tripId = ?', whereArgs: [id]);
+      await tx.delete(tripsTable, where: 'id = ?', whereArgs: [id]);
+    });
   }
 
   // BAGGAGE CRUD
