@@ -89,7 +89,7 @@ class Trip {
       photoUrl: map['photoUrl'] as String?,
       returnTripId: map['returnTripId'] as String?,
       attachmentPaths:
-          (jsonDecode(map['attachmentPaths'] as String) as List<dynamic>)
+          (jsonDecode(map['attachmentPaths'] as String? ?? '[]') as List<dynamic>)
               .cast<String>(),
       pinned: (map['pinned'] as int) == 1,
     );

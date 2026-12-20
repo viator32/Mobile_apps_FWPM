@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/baggage_repository.dart';
 import 'baggage_item_card.dart';
+import '../../../providers.dart';
+import 'trip_export.dart';
 
 class BaggagePage extends ConsumerStatefulWidget {
   const BaggagePage({required this.tripId, super.key});
@@ -145,6 +147,20 @@ class _BaggagePageState extends ConsumerState<BaggagePage> {
       appBar: AppBar(
         title: const Text('Packing list'),
         actions: [
+          PopupMenuButton<bool>(
+            tooltip:'Export offline HTML',
+            icon:const Icon(Icons.download),
+            itemBuilder:(_)=>const [
+              PopupMenuItem(value:false,child:Text('Route only · no files')),
+              PopupMenuItem(value:true,child:Text('Private · include packing list and local tickets')),
+            ],
+            onSelected:(private) async {
+              try {
+                final saved=await exportJourney(ref.read(databaseServiceProvider),widget.tripId,private:private);
+                if(context.mounted&&saved)ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content:Text('Saved. Check the file before travel.')));
+              }catch(e){if(context.mounted)ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Export failed: $e')));}
+            },
+          ),
           Tooltip(
             message: 'Packing Advisor',
             child: IconButton(
